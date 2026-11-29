@@ -4,6 +4,8 @@ import Formats from "@/examples/number-input/formats";
 import Locale from "@/examples/number-input/locale";
 import Empty from "@/examples/number-input/empty";
 import InAForm from "@/examples/number-input/in-a-form";
+import Sides from "@/examples/number-input/sides";
+import Hold from "@/examples/number-input/hold";
 
 export const metadata = { title: "NumberInput" };
 
@@ -15,7 +17,7 @@ export const metadata = { title: "NumberInput" };
       notes={[
         "Type a letter: it is refused. Type 50 into Parallel jobs and leave: it becomes 16.",
         "Arrows step once, PageUp and PageDown ten steps, Home and End jump to the bounds.",
-        "Hold − or + to keep stepping; at a bound it stops and that button greys out.",
+        "Hold − or + to keep stepping, faster the longer you hold; at a bound it stops and that button greys out.",
       ]}
     >
       <NumberInputPlate />
@@ -68,6 +70,24 @@ Clearing the field reports `null`, and a `null` value shows the placeholder. Fro
   <Empty />
 </Example>
 
+## For thumbs
+
+`stepperPlacement="sides"` puts a big − at the start of the field and a big + at the end, with the value centred between them: the layout of weight and reps in workout apps, where the phone is in one hand. On `md` the buttons are 44 px square and the field grows to 52 px to hold them; `sm` and `lg` scale with it, and `radius` rounds the buttons with the field. In a narrow field, such as half of a small phone, the buttons give up some width (never height) and then the value drops a text size, so `142.5 kg` still fits between them on a 360 px screen. A unit in `endContent` sits centred together with the value. The keys work as before. The default, `"end"`, keeps the small buttons side by side at the end.
+
+Steps land on multiples of `step`, so plates of 2.5 kg stay on the grid: a typed 61 goes up to 62.5 and down to 60.
+
+<Example file="number-input/sides">
+  <Sides />
+</Example>
+
+## Press and hold
+
+A press on − or + steps once. Held for 400 ms, it starts to repeat, each step a little sooner than the last, up to about 14 a second, which is still slow enough to let go on the right number of reps. Held past 2.5 s, it moves by `largeStep` along round values, so going from 2,000 to 4,000 kcal in steps of 10 takes about five seconds. It stops at `min` or `max`, on release, when the pointer or finger slides off the button and when the window loses focus. On a phone, a long press opens no menu and two quick taps do not zoom the page.
+
+<Example file="number-input/hold">
+  <Hold />
+</Example>
+
 ## In a form
 
 With a `name`, a hidden input carries the raw number, so the form gets `20000`, not `$20,000`. <kbd>Enter</kbd> clamps the typed value before the form submits: type 50000 here and press it.
@@ -78,13 +98,13 @@ With a `name`, a hidden input carries the raw number, so the form gets `20000`, 
 
 ## Accessibility
 
-The input has the `spinbutton` role with `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and the formatted value as `aria-valuetext`. The − and + buttons are left out of the Tab order, since the arrow keys do the same; a pointer press on them keeps focus in the field. They are named "Decrease" and "Increase"; translate them with `decrementLabel` and `incrementLabel`.
+The input has the `spinbutton` role with `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and the formatted value as `aria-valuetext`. The − and + buttons are left out of the Tab order, since the arrow keys do the same; a pointer press on them keeps focus in the field. They are named "Decrease" and "Increase"; translate them with `labels` (`decrement` and `increment`). The older `decrementLabel` and `incrementLabel` still work. In forced-colours mode the sides layout outlines the field and both of its buttons, so each pair of buttons belongs visibly to its own value, and the field with focus gets a thicker outline in the system highlight colour.
 
 On phones the keyboard is a decimal or numeric keypad. When negative numbers are allowed (no `min`, or a negative one), it falls back to the text keyboard, because iOS keypads have no minus key.
 
 ## Styling
 
-It shares the Input's box: `variant`, `color`, `size` and `radius`, plus `startContent` and `endContent`. `hideStepper` removes the buttons and keeps the keys. `classNames` reaches `base`, `label`, `inputWrapper`, `input`, `stepper`, `stepperButton`, `description` and `errorMessage`.
+It shares the Input's box: `variant`, `color`, `size` and `radius`, plus `startContent` and `endContent`. `hideStepper` removes the buttons and keeps the keys, in either placement. `classNames` reaches `base`, `label`, `inputWrapper`, `input`, `stepper`, `stepperButton`, `description` and `errorMessage`. `stepper` is the group that holds the two buttons in the `"end"` placement; the sides layout has no group, so style its buttons with `stepperButton`.
 
 ## Props
 

@@ -1,0 +1,130 @@
+import { Entry, Example, Plate, Props } from "@/components/docs";
+import TimerPlate from "@/examples/timer/plate";
+import Rest from "@/examples/timer/rest";
+import Stopwatch from "@/examples/timer/stopwatch";
+import Finish from "@/examples/timer/finish";
+import Reload from "@/examples/timer/reload";
+import Hook from "@/examples/timer/hook";
+import Sizes from "@/examples/timer/sizes";
+import Digits from "@/examples/timer/digits";
+
+export const metadata = { title: "Timer" };
+
+<Entry
+  slug="timer"
+  lede="A countdown or a stopwatch: the rest between sets, a plank, a fast. Time is read from the clock, so it stays right when the tab sleeps, and its state is small enough to keep across a reload."
+  plate={
+    <Plate
+      notes={[
+        "Log a set: the rest starts from the top. The ring drains as the time runs out, and − and + take 15 seconds off or add them.",
+        "Switch to another tab for a minute and come back: the time is where the clock says, not where the last repaint left it.",
+        <>
+          At zero it says "Time's up" once, politely, calls <code>onFinish</code> and vibrates the phone where it can.
+        </>,
+      ]}
+      caption="Live: log your sets. Sample data."
+    >
+      <TimerPlate />
+    </Plate>
+  }
+  marks={{
+    pattern: (
+      <>
+        <code>role="timer"</code>, silent while it counts, its time in words; buttons in a named <code>group</code>
+      </>
+    ),
+    state: (
+      <>
+        Uncontrolled with <code>defaultState</code>, controlled with <code>state</code> and <code>onStateChange</code>, or a
+        timer from <code>useTimer</code>
+      </>
+    ),
+    extra: [
+      { term: "Time", detail: <>In seconds everywhere, like DurationInput; counted from <code>Date.now()</code>, not from ticks</> },
+      { term: "Repaints", detail: "Once per change of the time shown, only while running and visible" },
+      { term: "Reduced motion", detail: "The ring steps once a second instead of draining smoothly" },
+    ],
+  }}
+>
+
+## When to use
+
+Use a Timer where someone waits or holds for a time while doing something else: the rest between sets, an interval, a plank, a fast. A countdown has a `duration` in seconds; a stopwatch, `mode="stopwatch"`, counts up from zero. The digits are large and keep their width while counting, so nothing beside them moves.
+
+Time is kept as timestamps: when the current run began and how much was counted before it. A phone that locks for two minutes comes back showing two minutes less, and a countdown still ends on time in a background tab.
+
+## Similar
+
+- [DurationInput](/docs/duration-input/) is where an amount of time is typed: the length of the rest, or a plank already done. Both count in seconds, so its value can be a Timer's `duration`.
+- [ProgressRing](/docs/progress-ring/) shows how far a goal has got. The Timer's ring has its look, but it drains towards zero and is not a meter.
+- [Progress](/docs/progress/) shows a task that ends on its own, such as an upload.
+
+## A rest timer
+
+The main button starts, pauses and resumes; once the countdown ends it starts it over. − and + take `adjustStep` seconds off the time left or add them, 15 unless you say otherwise; `null` hides them. Taking off more than is left ends the countdown, and + on one that has ended runs it again for that long. Reset, under the row and set apart from it, stops the timer and puts it back to its `duration`; it is disabled while there is nothing to reset.
+
+<Example file="timer/rest">
+  <Rest />
+</Example>
+
+## A stopwatch
+
+`precision="tenths"` adds tenths of a second and repaints ten times a second; the default repaints once a second. A stopwatch has no ring and no − or +.
+
+<Example file="timer/stopwatch">
+  <Stopwatch />
+</Example>
+
+## When time is up
+
+`onFinish` is called once when a countdown reaches zero, also for a timer restored after it ended while the page was closed. `vibrate` buzzes the phone where the browser allows it (`true` for a short double buzz, or a pattern in milliseconds); browsers that need a tap on the page first ignore it quietly. The digits take the timer's `color`, and screen readers hear "Time's up", after the timer's name when it has one: "Rest: Time's up". There is no sound: play one of your own from `onFinish`.
+
+<Example file="timer/finish">
+  <Finish />
+</Example>
+
+## Across a reload
+
+The state is three numbers and a word: `status`, `startedAt` (milliseconds since the epoch), `elapsed` seconds and the seconds `added` by − and +. Save it from `onStateChange` and pass it back as `defaultState`: a timer that was running carries on, the time it was away included. For state you keep yourself, pass `state` instead.
+
+The server has no `localStorage`, so in an app rendered on the server read the saved state after mount and mount the timer again with it, as below, or send the state with the page; reading it during the first render makes the client's HTML differ from the server's.
+
+<Example file="timer/reload">
+  <Reload />
+</Example>
+
+## From the rest of the screen
+
+`useTimer` takes the same options and returns the time (`remaining`, `elapsed`) with `start`, `pause`, `resume`, `toggle`, `reset` and `adjustBy`. Pass it to `timer` to show it, and use the rest wherever the screen needs it: a bar under the next set, a button that logs a set and starts the rest. `formatTimerTime` writes seconds the way the Timer does.
+
+<Example file="timer/hook">
+  <Hook />
+</Example>
+
+## Sizes
+
+`size` is `sm`, `md` or `lg`, or the provider's size; the ring is 136, 192 or 240 pixels across, and the digits shrink to fit it past an hour. A label too long for the ring wraps to two lines inside it and is cut after that, the whole of it kept in the name screen readers hear. From `md` up the buttons are 48 pixels high and Reset 44; at `sm` they are 32, for a timer beside other content rather than the main thing on the screen.
+
+<Example file="timer/sizes">
+  <Sizes />
+</Example>
+
+## Digits alone
+
+`hideRing` shows a countdown's digits without the ring, where the ring would take too much room: in a list of sets, in a bar. `hideControls` leaves out the buttons, for a timer you drive yourself, here a run started and stopped from a button of your own through `useTimer`.
+
+<Example file="timer/digits">
+  <Digits />
+</Example>
+
+## Accessibility
+
+The time is a `timer`, named by `label` or by `aria-label`, which by default is "Timer" or "Stopwatch". A timer is not announced while it counts: screen readers read it when asked, as the time in words, "1 minute, 30 seconds left", with "paused" while paused, because "1:30" would be read as a time of day. The words come from `Intl.DurationFormat` where the browser has it and from `Intl`'s units elsewhere, in the provider's locale. When a countdown ends, a polite live region says "Time's up" once.
+
+The buttons sit in a group named after the timer, "Rest controls", so several timers on one screen are told apart; with no `label` or `aria-label` it is "Timer controls". The main button keeps focus as it turns from Start to Pause and Resume. When − is disabled by taking off the last seconds, or Reset by being pressed, while it has focus, focus moves to the main button; a countdown that runs out later leaves focus wherever the person has gone. − and + show the number of seconds and are named "Subtract 15 seconds" and "Add 15 seconds", the number on the button being part of the name. All of them are at least 44 pixels high from `md` up. `labels` translates every word, the time format follows `locale`. In forced-colours mode the ring is drawn in the system's text colour over a grey track.
+
+## Props
+
+<Props of="TimerProps" />
+
+</Entry>

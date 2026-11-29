@@ -33,10 +33,11 @@ export const nav: NavFamily[] = [
   },
   {
     title: "Actions",
-    summary: "Buttons and grouped toggles.",
+    summary: "Buttons, grouped toggles and one-tap logging.",
     pages: [
       { slug: "button", title: "Button", summary: "Seven colours, seven variants, loading and icon-only, links through asChild." },
       { slug: "toggle-group", title: "ToggleGroup", summary: "A row of toggles: one at a time or several.", keywords: ["segmented control", "toggle"], imports: ["ToggleGroup","ToggleGroupItem"] },
+      { slug: "quick-add", title: "QuickAdd", summary: "One-tap logging of frequent entries, with a check, an announcement and Undo.", keywords: ["log", "tracker", "water", "shortcut", "chips", "undo"], imports: ["QuickAdd","QuickAddAction","useQuickAdd"] },
     ],
   },
   {
@@ -45,7 +46,8 @@ export const nav: NavFamily[] = [
     pages: [
       { slug: "input", title: "Input", summary: "Text field with label, description, error, clear button and adornments.", keywords: ["text field"] },
       { slug: "textarea", title: "Textarea", summary: "Multi-line text that grows with its content.", keywords: ["autosize"] },
-      { slug: "number-input", title: "NumberInput", summary: "Numbers with steppers, bounds, keyboard and locale formatting.", keywords: ["stepper", "spinbutton"] },
+      { slug: "number-input", title: "NumberInput", summary: "Numbers with steppers, bounds, keyboard and locale formatting; big − and + for thumbs.", keywords: ["stepper", "spinbutton", "reps", "weight", "press and hold"] },
+      { slug: "unit-input", title: "UnitInput", summary: "A number with its unit; switching the unit converts it.", keywords: ["units", "kg", "lb", "metric", "imperial", "measurement", "tracker"], imports: ["UnitInput"] },
       { slug: "password-input", title: "PasswordInput", summary: "Password field with a show/hide toggle." },
       { slug: "otp-input", title: "OtpInput", summary: "One-time codes, a box per character, paste-friendly.", keywords: ["pin", "verification code"] },
       { slug: "select", title: "Select", summary: "Pick one from a fixed list; clearable back to the placeholder.", keywords: ["dropdown", "picker"], imports: ["Select","SelectItem"] },
@@ -62,12 +64,14 @@ export const nav: NavFamily[] = [
   },
   {
     title: "Dates and times",
-    summary: "ISO strings in and out, Intl for names and order, no date library.",
+    summary: "ISO strings and seconds in and out, Intl for names and order, no date library.",
     pages: [
       { slug: "calendar", title: "Calendar", summary: "A month grid for one date or a range, with year and month pickers.", keywords: ["RangeCalendar"], imports: ["Calendar","RangeCalendar"] },
       { slug: "date-picker", title: "DatePicker", summary: "A typed date with a calendar popover.", keywords: ["date input"] },
       { slug: "date-range-picker", title: "DateRangePicker", summary: "Two dates, typed or picked in one calendar.", keywords: ["range"] },
       { slug: "time-input", title: "TimeInput", summary: "Hours and minutes in the locale's own format.", keywords: ["time"] },
+      { slug: "duration-input", title: "DurationInput", summary: "An amount of time in seconds, typed as 1:30 or 1h 30m, stepped with carry.", keywords: ["duration", "minutes", "seconds", "hours", "plank", "rest", "sleep", "workout", "mm:ss"], imports: ["DurationInput"] },
+      { slug: "timer", title: "Timer", summary: "A countdown or a stopwatch with a draining ring: the rest between sets, a plank, a fast.", keywords: ["countdown", "stopwatch", "rest timer", "interval", "workout", "useTimer"], imports: ["Timer", "useTimer", "formatTimerTime"] },
     ],
   },
   {

@@ -1,0 +1,101 @@
+import { Entry, Example, Plate, Props } from "@/components/docs";
+import QuickAddPlate from "@/examples/quick-add/plate";
+import Grid from "@/examples/quick-add/grid";
+import Undo from "@/examples/quick-add/undo";
+import Custom from "@/examples/quick-add/custom";
+import Labels from "@/examples/quick-add/labels";
+
+export const metadata = { title: "QuickAdd" };
+
+<Entry
+  slug="quick-add"
+  lede="One tap logs a frequent entry: a glass of water, a coffee, the same set again. The chip shows a check, screen readers hear what was added, and Undo stays for a few seconds."
+  plate={
+    <Plate
+      notes={[
+        "Tap 250 ml: the ring fills, the chip shows a check and Undo appears under the row for five seconds.",
+        "Tap the same chip twice quickly: a double tap logs it once. Tap it again after the check has gone and it logs again.",
+        "The row scrolls sideways and fades at the edge that hides more chips. With a keyboard, the arrows move along it.",
+      ]}
+      caption="Live: log water against a 2,500 ml goal. Sample data."
+    >
+      <QuickAddPlate />
+    </Plate>
+  }
+  marks={{
+    pattern: (
+      <>
+        Buttons in a <code>role="group"</code> named by its label; a polite <code>role="status"</code> says what was added
+      </>
+    ),
+    keyboard: [{ keys: "left" }, { keys: "right" }, { keys: "up" }, { keys: "down" }, "Home", "End", { keys: "enter" }, { keys: "space" }, { keys: "escape" }],
+    state: <>None of its own: <code>onAdd</code> and <code>onUndo</code> tell you what to log and what to take back</>,
+    extra: [
+      { term: "Double taps", detail: <>A second tap on the same chip within <code>cooldown</code> (800 ms) is ignored</> },
+      { term: "Touch targets", detail: <>44px high at <code>size="md"</code>, 56px at <code>lg</code>, 36px at <code>sm</code>; Undo is 44px on touch screens</> },
+    ],
+  }}
+>
+
+## When to use
+
+Use QuickAdd for the entries someone logs many times a day and wants to log without typing: a glass of water, a coffee, a set of the usual weight, yesterday's breakfast. Each chip is one entry, and a tap calls `onAdd` with it. Put the most used ones first: on a phone the row shows three or four and scrolls for the rest.
+
+The chip shows a check for a moment and screen readers hear "Added 250 ml". Pass `onUndo` and an Undo button stays under the chips for five seconds, next to the words "Added 250 ml", so a wrong tap costs one more tap.
+
+## Similar
+
+- [Button](/docs/button/) is one action. QuickAdd is a set of them that log something, with the check, the announcement, the double-tap guard and Undo built in.
+- [ToggleGroup](/docs/toggle-group/) picks an option that stays picked. A QuickAdd chip is pressed and released: it adds an entry each time.
+- [NumberInput](/docs/number-input/) is for an exact amount. Put one behind a "Custom…" chip for amounts that are not on the chips.
+- [Toast](/docs/toast/) confirms things far from where they happened. QuickAdd confirms on the chip itself and keeps Undo next to it, where the thumb already is.
+
+## A grid of entries
+
+`layout="grid"` wraps the chips into as many columns as fit, each at least 10rem wide (12rem at `size="lg"`), or into `columns` of equal width. A long label wraps inside its chip. An `icon` replaces the plus, and `description` adds a second line that is read after the label: "Oatmeal 320 kcal". A disabled entry is skipped by Tab and by the arrows.
+
+<Example file="quick-add/grid">
+  <Grid />
+</Example>
+
+## Undo
+
+With `onUndo`, Undo takes back the last entry added. It waits while the pointer is over it, and while keyboard focus is anywhere in the group, since Undo comes after every chip in the Tab order. Escape on it closes it, and only it: a [Dialog](/docs/dialog/) or [Drawer](/docs/drawer/) around QuickAdd stays open. After Undo, focus goes back to the chip, or to the nearest one that can take it if the chip has gone or is disabled, and that chip logs again at once, without a cooldown. `undoTimeout` sets how long it stays; here eight seconds, for a set logged during the rest between sets. `undoTimeout={Infinity}` keeps it until the next add. A line of space is kept for it under the chips, so the page does not jump when it appears, and on touch screens Undo is 44px high and tinted, since nothing hovers there.
+
+<Example file="quick-add/undo">
+  <Undo />
+</Example>
+
+## A custom amount
+
+Children go after the chips, inside the group. `QuickAddAction` is a chip with a dashed edge that does something else than add: here it opens a [Popover](/docs/popover/) with a NumberInput. It takes the chips' size and shape, the arrow keys reach it, and it is disabled with the group.
+
+The amount entered there goes through `useQuickAdd().add(item)`, called from a part inside QuickAdd: it calls `onAdd` with the item, is announced, "Added 330 ml", and is offered for Undo, like a tap on a chip. There is no cooldown for it, since a submitted amount is meant. Extra fields on the item, here `ml`, come back in `onAdd` and `onUndo`.
+
+<Example file="quick-add/custom">
+  <Custom />
+</Example>
+
+## Your own words
+
+`labels` replaces every word QuickAdd says or shows: `added` and `undone` are announced, `added` is also the text beside Undo, `undo` is the button's text and `undoItem` its name for screen readers, "Undo 250 ml".
+
+<Example file="quick-add/labels">
+  <Labels />
+</Example>
+
+## Accessibility
+
+The chips are buttons in a group named by `label`, or by `aria-label` without one. Each is named by its label and then its description, "250 ml Glass", so voice control finds it by the words on it. Tab reaches every chip; the arrows move along the row as a shortcut, and up and down move between rows of the grid. A chip focused from the keyboard scrolls clear of the faded edges, its focus ring whole. A polite status region says "Added 250 ml" after each add, and says it again for a second glass, and "Removed 250 ml" after Undo. The words beside Undo are hidden from screen readers, since the button's own name, "Undo 250 ml", says them. Holding Enter down logs one entry, not one per key repeat. The check swaps in for the icon with a short scale and fade, and every entry logged gives the chip a short pulse, so a second glass logged while the check still shows looks different from a double tap that was ignored. With reduced motion the check simply appears and there is no pulse. In forced-colours mode the chips are outlined, and the check, not the tint, says a chip was added. The row hides its scrollbar on touch screens only; with a mouse a thin one stays.
+
+## Props
+
+### QuickAdd
+
+<Props of="QuickAddProps" />
+
+### QuickAddAction
+
+<Props of="QuickAddActionProps" />
+
+</Entry>

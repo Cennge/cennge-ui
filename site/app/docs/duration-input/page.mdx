@@ -1,0 +1,102 @@
+import { Entry, Example, Plate, Props } from "@/components/docs";
+import DurationInputPlate from "@/examples/duration-input/plate";
+import Formats from "@/examples/duration-input/formats";
+import Steps from "@/examples/duration-input/steps";
+import InAForm from "@/examples/duration-input/in-a-form";
+import Translated from "@/examples/duration-input/translated";
+
+export const metadata = { title: "DurationInput" };
+
+<Entry
+  slug="duration-input"
+  lede="An amount of time in seconds: a plank, a rest between sets, a run, a night's sleep. Type it the way you would say it, or step it."
+  plate={
+    <Plate
+      notes={[
+        "Type 2m 15s, 90 or 4:05 into Plank and press Tab: the field shows clock digits, and the value is in seconds.",
+        "Up and Down change the part under the caret and carry: at 0:45, one step of 15 seconds makes 1:00.",
+        "Hold + on Rest between sets, a thumb-sized button: it steps by 15 seconds, faster the longer it is held, and stops at 5 minutes, where the button greys out.",
+      ]}
+      caption="A workout log. Sample data."
+    >
+      <DurationInputPlate />
+    </Plate>
+  }
+  marks={{
+    pattern: <>WAI-ARIA spinbutton on a text <code>&lt;input&gt;</code>, the duration spoken in <code>aria-valuetext</code></>,
+    keyboard: [{ keys: "up" }, { keys: "down" }, "PageUp", "PageDown", { keys: "enter" }, { keys: "escape" }],
+    state: <>Controlled with <code>value</code> and <code>onValueChange</code> (seconds or <code>null</code>), or uncontrolled</>,
+    extra: [
+      { term: "Form value", detail: <>Seconds, in a hidden input named <code>name</code></> },
+      { term: "Spoken", detail: <><code>Intl.DurationFormat</code> in the locale, the words in <code>labels</code> where it is missing</> },
+    ],
+  }}
+>
+
+## When to use
+
+Use a DurationInput for how long something lasted or should last: a plank, a rest between sets, a run, a night's sleep, a fast. The value is a `number` of seconds (or `null` when empty), so it adds up, averages and goes into a chart without parsing; the field shows it as clock digits, `1:30` or `7:45`, the leading part unpadded as a Timer shows it.
+
+Typing is forgiving. The text is read when the field loses focus or on <kbd>Enter</kbd>, and these all work: `1:30`, `2:05:00`, `90`, `1h 30m`, `1h30`, `45 min`, `1.5h`, `90s`. A bare number counts in the smallest part the field shows, so `90` is 90 seconds in `mm:ss` and 90 minutes in `h:mm`. Unit words are read in the locale too: `1 ч 30 мин` in Russian, `2 Std. 10 Min.` in German.
+
+## Similar
+
+- [TimeInput](/docs/time-input/) is for a time of day, when something starts, rather than how long it takes.
+- [NumberInput](/docs/number-input/) fits an amount in one unit with a unit suffix, such as minutes of exercise a day, when nobody will type hours and minutes.
+- [Timer](/docs/timer/) counts time as it passes. Its durations are in seconds too, so a rest timer can start from this field's value.
+
+## Formats
+
+`format` picks the parts the field shows: `"mm:ss"` (the default) for sets and intervals, `"h:mm:ss"` for runs and rides, `"h:mm"` for sleep and fasts. The largest part takes the rest, so hours go past 23 and `"mm:ss"` shows 75 minutes as `75:00`. Typed values are rounded to the smallest part shown: `90s` in an `h:mm` field becomes `0:02`.
+
+<Example file="duration-input/formats">
+  <Formats />
+</Example>
+
+## Steps and carry
+
+The arrow keys change the part under the caret, and the part stays selected. Past 59 the minutes carry into the hours and the seconds into the minutes, so 0:45 and 15 seconds is 1:00. In the smallest part the arrows move by `step` and snap to it; right after <kbd>Tab</kbd>, with the whole text selected, they move the smallest part too. <kbd>PageUp</kbd> and <kbd>PageDown</kbd> move ten times as far. Everything stops at `min` and `max`; from an empty field the arrows start at `min`, or at zero.
+
+The − and + buttons step by `step`. Held, they repeat sooner and sooner, and after a couple of seconds they move by whole minutes (whole hours in `h:mm`), so a run's time crosses five minutes in about three seconds rather than five minutes of single seconds. `stepperPlacement="sides"` puts a 44px − at the start of the field and + at the end, the value centred between them, as in the weight and reps fields of [NumberInput](/docs/number-input/): the layout to pick for a rest between sets changed with one thumb. `hideStepper` removes the buttons and keeps the keys.
+
+`step`, `min` and `max` are rounded to whole parts the field shows, so in `h:mm` a step of 30 seconds becomes one minute: every press changes what is on screen, and a range error names amounts that can be typed.
+
+<Example file="duration-input/steps">
+  <Steps />
+</Example>
+
+## In a form
+
+With a `name`, a hidden input carries the seconds, so the form gets `27900`, not `7:45`. <kbd>Enter</kbd> reads the typed text before the form submits; text that is refused fails the browser's check, so neither <kbd>Enter</kbd> nor the submit button sends the old value while the reason shows. Inside a [Form](/docs/form/), `isRequired` and server errors show under the field like any other.
+
+<Example file="duration-input/in-a-form">
+  <InAForm />
+</Example>
+
+## Refused text and other languages
+
+Text that is not a duration, or one outside `min` and `max`, stays in the field with the reason under it, and the value keeps its last good amount. <kbd>Escape</kbd> puts it back. `formatError` receives `invalid` with the pattern (`"MM:SS"`), or `outOfRange` with the limits written the way the field shows them.
+
+`labels` holds the buttons' names, which include the step ("Add 15 seconds"), and the unit words of the spoken duration. Here, in Russian:
+
+<Example file="duration-input/translated">
+  <Translated />
+</Example>
+
+## Accessibility
+
+The input is a `spinbutton`: `aria-valuenow` is the number of seconds, `aria-valuemin` and `aria-valuemax` the limits, and `aria-valuetext` the duration spoken in the locale, "1 hour, 30 minutes" rather than "one colon thirty". It comes from `Intl.DurationFormat`; where a browser lacks it, from the `hours`, `minutes` and `seconds` of `labels`, which default to the locale's unit names. Set any of those three and the field speaks with your words instead.
+
+The − and + buttons are left out of the Tab order, since the arrow keys do the same, and a press on them keeps focus in the field. A refusal sets `aria-invalid`, describes the field with the reason and says it once through a polite live region, since a changed description is not read out and on blur focus has already left. A press on a button while focus is elsewhere, from a screen reader's virtual cursor or a tap, says the new duration the same way. The − and + of `stepperPlacement="sides"` are 44px on `md`.
+
+Phones get the text keyboard, so `1h 30m` can be typed; the colon is on its digits layer. For number-pad entry, pass `inputMode="decimal"`: `1.30` and `1,30` read as 1:30, and unit words then need the text keyboard.
+
+## Styling
+
+It shares the Input's box: `variant`, `color`, `size` and `radius`, plus `startContent` and `endContent`. `classNames` reaches `base`, `label`, `inputWrapper`, `input`, `stepper`, `stepperButton`, `description` and `errorMessage`.
+
+## Props
+
+<Props of="DurationInputProps" />
+
+</Entry>

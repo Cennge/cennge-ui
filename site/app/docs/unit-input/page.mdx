@@ -1,0 +1,135 @@
+import { Entry, Example, Plate, Props } from "@/components/docs";
+import UnitInputPlate from "@/examples/unit-input/plate";
+import Convert from "@/examples/unit-input/convert";
+import Pickers from "@/examples/unit-input/pickers";
+import PerUnit from "@/examples/unit-input/per-unit";
+import Sides from "@/examples/unit-input/sides";
+import InAForm from "@/examples/unit-input/in-a-form";
+import Locale from "@/examples/unit-input/locale";
+
+export const metadata = { title: "UnitInput" };
+
+<Entry
+  slug="unit-input"
+  lede="A number with its unit: kg or lb, ml or cups, grams or portions. Switching the unit converts the number, and screen readers hear both."
+  plate={
+    <Plate
+      notes={[
+        "Switch Body weight to lb: 80 becomes 176.4. Switch back: 80, converted from what was typed rather than from the rounded pounds.",
+        "Water has three units, side by side at the end of the field; a fourth would turn them into a menu.",
+        "Protein has one unit, so it is a plain suffix.",
+      ]}
+      caption="Live: a morning log. Sample data."
+    >
+      <UnitInputPlate />
+    </Plate>
+  }
+  marks={{
+    pattern: (
+      <>
+        <a href="/docs/number-input/">NumberInput</a> plus a <code>radiogroup</code> or a native <code>&lt;select&gt;</code> named
+        "Unit"
+      </>
+    ),
+    keyboard: [{ keys: "up" }, { keys: "down" }, "PageUp", "PageDown", "Home", "End", { keys: "left" }, { keys: "right" }],
+    state: (
+      <>
+        <code>value</code> and <code>unit</code>, each controlled or not; the value is always in the chosen unit
+      </>
+    ),
+    extra: [
+      { term: "Form value", detail: <>The number under <code>name</code>, the unit under <code>unitName</code></> },
+      { term: "Spoken value", detail: <>"80 kilograms" through <code>Intl</code> in the field's locale, or the unit's label</> },
+    ],
+  }}
+>
+
+## When to use
+
+Use a UnitInput when the same amount can be logged in more than one unit and people pick theirs: body weight in kg or lb, water in ml or cups, a run in km or mi, rice in grams or portions. The number you get is always in the unit on screen, with `onUnitChange` telling you which one that is. With a single unit it is a NumberInput with a suffix that screen readers also hear.
+
+Everything NumberInput does still works: steppers, the thumb layout, press and hold, locale formatting, bounds and forms.
+
+## Similar
+
+- [NumberInput](/docs/number-input/) is the field underneath. Use it alone when the unit never changes and is part of the format, such as currency or percent.
+- [ToggleGroup](/docs/toggle-group/) chooses a unit for a whole screen (a "Metric / Imperial" setting) rather than for one field.
+- [Select](/docs/select/) is for a unit that is a value of its own, chosen apart from any number.
+
+## Switching the unit
+
+`units` is a list of `{ value, label, factor }`, or plain strings when there is nothing to convert. A `factor` is how many of a shared base unit one of this unit is: with ml as 1, a US cup is 236.588. When both units have a factor, switching converts the number and reports it through `onValueChange`, landing on the new unit's step: 500 ml is 2 cups with a step of 0.25, and 2.11 cups with a step of 0.01. Pick the step people count in.
+
+Every conversion starts from the last number someone typed or stepped, not from the last conversion, so going to cups and back gives exactly 500 ml again. Grams and portions have no fixed ratio: leave out the factors and the number stays as it is, kept within the new unit's bounds. `convertOnUnitChange={false}` keeps the number for every switch.
+
+With `unit` controlled, as here, a switch calls `onUnitChange` and the converted number follows once your `unit` changes: keep the old unit and the number stays as well. A `unit` changed by your own code is never converted, since you set the value with it; `convertUnit(value, from, to, decimals)` is exported for that.
+
+<Example file="unit-input/convert">
+  <Convert />
+</Example>
+
+## One, two or three, or more
+
+One unit is a plain suffix. Two or three sit side by side at the end of the field, a radio group with one Tab stop where the arrow keys move and choose. Four or more are a native menu, which a phone opens as its own picker; it is as wide as the chosen unit, not the longest one. `unitPicker` overrides the choice: `"menu"` keeps a narrow field narrow, `"switch"` shows four short units at once.
+
+<Example file="unit-input/pickers">
+  <Pickers />
+</Example>
+
+## Steps and bounds per unit
+
+A unit can bring its own `step`, `largeStep`, `min` and `max`, used while it is chosen. Plates come in 2.5 kg or 5 lb, and a bar that holds 300 kg holds 660 lb. A conversion lands on the new unit's step and within its bounds: 60 kg switches to 130 lb rather than 132.3, which no bar can be loaded with, and 300 kg to 660 lb, not 661.4. Switching back without an edit gives exactly 60 or 300 kg again.
+
+<Example file="unit-input/per-unit">
+  <PerUnit />
+</Example>
+
+## For thumbs
+
+`stepperPlacement="sides"` gives the big − and + of NumberInput's thumb layout. Between them the value needs the room, so two or three units become a menu here too, shown as a small tinted chip beside the value. The chip has a small chevron where there is room for it. In a half-width field on a 360 px phone it drops the chevron and a size of text first, and a large field's buttons give up a few pixels (never below 32), so that `142.5 kg` fits at every size.
+
+<Example file="unit-input/sides">
+  <Sides />
+</Example>
+
+## In a form
+
+With `name`, a hidden input carries the raw number; with `unitName`, a second one carries the unit's `value`. Switch to fl oz and log: 240 ml is 8.1 fl oz, on the 0.5 step 8, and the form gets `{"unit":"fl oz","amount":"8"}`. Inside a [Form](/docs/form/), `validationErrors` for `unitName` show under the field like those for `name`, and switching the unit clears both.
+
+<Example file="unit-input/in-a-form">
+  <InAForm />
+</Example>
+
+## Another language
+
+`locale` (or the one on [CenngeProvider](/docs/provider/)) formats the number and the spoken value. `labels` translates the name of the unit control (`unit`), the stepper buttons (`increment`, `decrement`), what is said after a switch rewrites the number (`converted`) and, for units `Intl` has no name for, the spoken value (`valueWithUnit`). A unit's `label` is what the field shows, so `кг` can stand for `kg` while the value stays `kg` in your data.
+
+<Example file="unit-input/locale">
+  <Locale />
+</Example>
+
+## Accessibility
+
+The number is a `spinbutton`, as in NumberInput, and its `aria-valuetext` carries the unit. For units `Intl.NumberFormat` knows, the unit is said in full in the field's locale: `80 kilograms`, `1,5 литра`. Common symbols are recognised (kg, g, lb, oz, st, km, mi, cm, mm, ft, in, yd, ml, l, gal, fl oz, %); ambiguous ones such as `m`, which may be minutes or metres, need `intlUnit: "meter"`. Other units are read as the number and the label, `2 portions`, or whatever `labels.valueWithUnit` returns. A single unit's suffix is hidden from screen readers, since the value already says it. While the field is empty there is no value to say it, so the unit's name becomes part of the field's description: `Water, spin button, milliliters`.
+
+Two or three units form a `radiogroup`, each option a `radio` named by its label, 24 px or larger. Tab reaches the chosen one; arrows, Home and End move and choose, wrapping at the ends. The menu is a native `<select>`. Both are named after the field, "Body weight Unit", so a screen reader's list of form controls tells the units of several fields apart; `labels.unit` is the second word. They point at the number with `aria-controls`, and when a switch rewrites the number (80 becomes 176.4, or 300 kg is held to 660 lb), a polite live region says the new value, since focus stays on the switch.
+
+When the field is disabled or read-only, the unit cannot be switched either, and the switch fades like the stepper. In forced-colours mode the chosen unit takes the system highlight colour.
+
+## Styling
+
+`variant`, `color`, `size` and `radius` work as on NumberInput and Input; the switch and the menu scale and round with the field. `classNames` reaches NumberInput's slots plus `unit` (the suffix, the switch's track or the menu) and `unitOption` (each option of the switch).
+
+The fields of a unit:
+
+- `value`: what `unit`, `onUnitChange` and the form use.
+- `label`: what the field shows. Defaults to `value`.
+- `factor`: how many base units one of this is, for conversion.
+- `intlUnit`: an `Intl.NumberFormat` unit such as `"kilogram"` or `"fluid-ounce"`, for the spoken value.
+- `step`, `largeStep`, `min`, `max`: used instead of the field's own while this unit is chosen.
+
+## Props
+
+<Props of="UnitInputProps" />
+
+</Entry>
