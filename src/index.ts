@@ -38,6 +38,7 @@ export * from "./components/popover";
 export * from "./components/progress";
 export * from "./components/progress-ring";
 export * from "./components/prose";
+export * from "./components/quick-add";
 export * from "./components/radio";
 export * from "./components/range-meter";
 export * from "./components/rating";
