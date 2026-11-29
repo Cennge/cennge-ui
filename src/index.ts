@@ -65,6 +65,7 @@ export * from "./components/toast";
 export * from "./components/toggle-group";
 export * from "./components/tooltip";
 export * from "./components/tree";
+export * from "./components/unit-input";
 export * from "./components/virtual-list";
 export * from "./provider";
 export type { CenngeColor, CenngeRadius, CenngeSize, CenngeVariant, ChartColor } from "./types";
