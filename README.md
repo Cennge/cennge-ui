@@ -28,10 +28,10 @@ A regular npm package — `npm update` and every app gets the fix.
 - **Server Components ready.** `"use client"` ships in the build; helpers stay server-safe.
 
 > **Status:** early development (0.x).
-> **74 components.**
-> Forms: Form · Button · Input · PasswordInput · OtpInput · Textarea · NumberInput · DatePicker · DateRangePicker · TimeInput · Select · Combobox · MultiSelect · TagsInput · FileUpload · Checkbox · RadioGroup · Switch · Slider · Rating · ToggleGroup.
+> **78 components.**
+> Forms: Form · Button · QuickAdd · Input · PasswordInput · OtpInput · Textarea · NumberInput · UnitInput · DurationInput · DatePicker · DateRangePicker · TimeInput · Select · Combobox · MultiSelect · TagsInput · FileUpload · Checkbox · RadioGroup · Switch · Slider · Rating · ToggleGroup.
 > Overlays: Dialog · AlertDialog · Command · Drawer · Popover · Dropdown · ContextMenu · HoverCard · Tooltip · Toast.
-> Display: Table · Tree · Calendar · RangeCalendar · Card · Badge · Avatar · Indicator · Alert · Progress · CircularProgress · ProgressRing · RangeMeter · StatTile · Skeleton · Spinner · EmptyState · Kbd · Snippet · Separator · Timeline · ScrollArea · Prose · Carousel · VirtualList.
+> Display: Table · Tree · Calendar · RangeCalendar · Timer · Card · Badge · Avatar · Indicator · Alert · Progress · CircularProgress · ProgressRing · RangeMeter · StatTile · Skeleton · Spinner · EmptyState · Kbd · Snippet · Separator · Timeline · ScrollArea · Prose · Carousel · VirtualList.
 > Navigation: NavigationMenu · Sidebar · Tabs · Accordion · Breadcrumbs · Pagination · Stepper.
 > Mobile: BottomNavigation · BottomBar · FloatingActionButton · SwipeActions, and Drawer as a bottom sheet with snap points.
 > Theme: ThemeSwitch, with ThemeScript and useTheme.
@@ -677,6 +677,43 @@ floating button above both, each padding for the home indicator once (`viewport-
   mouse, a keyboard or a screen reader; after a row is removed, focus moves to the next one.
 - **Bottom sheet**: the handle is a button that steps through the heights (click or arrow keys); a drag settles on
   the nearest, a fling moves one step, a drag below the lowest closes it.
+
+### Fast input: NumberInput for thumbs, UnitInput, DurationInput, Timer, QuickAdd
+
+Logging a set, a glass of water or a plank in a couple of taps, with one hand.
+
+```tsx
+<NumberInput label="Weight" stepperPlacement="sides" defaultValue={60} step={2.5}
+             formatOptions={{ style: "unit", unit: "kilogram" }} />
+
+<UnitInput
+  label="Body weight"
+  units={[{ value: "kg", factor: 1, step: 0.1 }, { value: "lb", factor: 0.45359237, step: 0.1 }]}
+  defaultValue={80}
+/>
+
+<DurationInput label="Plank" defaultValue={90} step={15} />   {/* seconds; typed as 1:30, 90s or 1.5 min */}
+
+const rest = useTimer({ duration: 90, vibrate: true });
+<Timer timer={rest} label="Rest" />
+
+<QuickAdd
+  label="Add water"
+  items={[{ key: "250", label: "250 ml" }, { key: "500", label: "500 ml" }]}
+  onAdd={(item) => addWater(Number(item.key))}
+  onUndo={(item) => addWater(-Number(item.key))}
+/>
+```
+
+- **NumberInput** `stepperPlacement="sides"` puts a large − and + either side of the value, 44px at `md`. Holding
+  a button speeds up, then moves by `largeStep`.
+- **UnitInput** converts the number when the unit changes (with `factor`s), landing on the new unit's step:
+  60 kg becomes 130 lb with a step of 5. Two or three units are a switch in the field, more a menu.
+- **DurationInput** and **Timer** count in seconds, so one feeds the other. A screen reader hears "1 hour 30 minutes".
+- **Timer** reads the clock rather than counting ticks, so a locked phone does not slow it down. Its `state` is
+  plain data: save it, and a reload carries on where it was.
+- **QuickAdd** confirms each tap with a check and a polite announcement, ignores a double tap and offers Undo
+  for a few seconds. `useQuickAdd()` gives the same to a custom entry.
 
 ### Form: errors from the server, under their fields
 
