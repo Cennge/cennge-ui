@@ -100,3 +100,23 @@ for (const theme of ["dark", "light"] as const) {
     await expectAccessible(page);
   });
 }
+
+test("a required field is named without its asterisk, which stays on screen", async ({ page }) => {
+  const email = signUp(page).getByRole("textbox", { name: "Email", exact: true });
+  await expect(email).toBeVisible();
+  const mark = await page.locator("label", { hasText: "Email" }).evaluate((label) => getComputedStyle(label, "::after").content);
+  expect(mark).toContain("*");
+});
+
+test("in forced colours a flat field keeps an edge, and focus is drawn in the highlight colour", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  test.skip(!(await page.evaluate(() => matchMedia("(forced-colors: active)").matches)), "no forced-colours emulation here");
+  const wrapper = signUp(page).getByLabel("Email").locator("xpath=..");
+  const outline = () => wrapper.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return `${style.outlineStyle} ${style.outlineWidth}`;
+  });
+  expect(await outline()).toBe("solid 1px");
+  await signUp(page).getByLabel("Email").focus();
+  expect(await outline()).toBe("solid 2px");
+});

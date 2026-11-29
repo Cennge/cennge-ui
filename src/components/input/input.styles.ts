@@ -28,12 +28,15 @@ export const input = tv({
     base: "group flex w-full flex-col gap-1.5 data-[disabled]:opacity-(--cennge-disabled-opacity)",
     label: [
       "text-sm font-medium text-foreground",
-      "group-data-[required]:after:ml-0.5 group-data-[required]:after:text-danger-text group-data-[required]:after:content-['*']",
+      // The asterisk is for the eye: its alternative text is empty, so the field is named "Email", not "Email*".
+      "group-data-[required]:after:ml-0.5 group-data-[required]:after:text-danger-text group-data-[required]:after:content-['*'_/_'']",
     ],
     inputWrapper: [
       "relative flex w-full cursor-text items-center gap-2 px-3",
       "transition-[background-color,border-color,box-shadow] duration-(--cennge-duration-fast) ease-tactile motion-reduce:transition-none",
       "group-data-[disabled]:cursor-not-allowed",
+      // Forced colours drop the focus ring (a box-shadow): an outline in the system's highlight colour takes its place.
+      "forced-colors:focus-within:outline-2 forced-colors:focus-within:outline-solid forced-colors:focus-within:outline-[Highlight]",
     ],
     input: [
       "h-full w-full min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted",
@@ -49,7 +52,13 @@ export const input = tv({
   },
   variants: {
     variant: {
-      flat: { inputWrapper: "bg-surface-3 hover:bg-surface-4 focus-within:bg-surface-4 focus-within:ring-2" },
+      // A flat field is only a fill, which forced colours remove: an outline keeps its edge.
+      flat: {
+        inputWrapper: [
+          "bg-surface-3 hover:bg-surface-4 focus-within:bg-surface-4 focus-within:ring-2",
+          "forced-colors:outline-1 forced-colors:outline-solid forced-colors:outline-[CanvasText]",
+        ],
+      },
       bordered: { inputWrapper: "border-2 border-border bg-transparent hover:border-default-400 focus-within:ring-2" },
       faded: { inputWrapper: "border-2 border-border bg-surface-2 hover:border-default-400 focus-within:ring-2" },
       underlined: { inputWrapper: "rounded-none! border-b-2 border-border px-1 focus-within:ring-0" },
