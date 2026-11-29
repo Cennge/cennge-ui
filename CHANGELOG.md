@@ -1,5 +1,20 @@
 # cennge-ui
 
+## 0.6.0
+
+### Minor Changes
+
+- 83aaff1: `DurationInput`: an amount of time in seconds, shown as clock digits (`mm:ss`, `h:mm:ss` or `h:mm`) and typed the way people say it: `1:30`, `90`, `1h 30m`, `45 min`, `1.5h`. The arrow keys change the part under the caret and carry; screen readers hear the duration in words through `Intl.DurationFormat`, with `labels` as the fallback. `stepperPlacement="sides"` gives thumb-sized − and + buttons, which speed up while held.
+- 85b9773: `NumberInput`: `stepperPlacement="sides"` puts a 44px − and + at either end of a taller field with the value centred, for logging a set with a thumb. Holding a button now repeats faster the longer it is held and then moves by `largeStep`; steps land on multiples of `step` (counted from 0), so a typed 61 goes up to 62.5 in steps of 2.5. The buttons' names move to `labels` (`defaultNumberInputLabels`).
+- cfe9d9a: `QuickAdd`: one-tap logging of frequent entries, in a row that scrolls sideways or a grid. A tapped chip shows a check and a short pulse, screen readers hear what was added, a double tap or a held Enter logs once, and with `onUndo` an Undo button stays under the chips for a few seconds, waiting while keyboard focus is in the group. `QuickAddAction` adds a chip such as "Custom…", and `useQuickAdd().add` logs what it enters with the same announcement and Undo.
+- 4b792c0: `Timer`: a countdown or a stopwatch, the rest between sets being the main case, with − and + to adjust the time left and a ring that drains. Time is read from the clock rather than counted, so it stays right in a sleeping tab, and its small state can be saved to keep a timer running across a reload. `useTimer` drives it from elsewhere; `formatTimerTime` writes seconds the same way.
+- e7cd448: `UnitInput`: a number with its unit (kg or lb, ml or cups, grams or portions), built on NumberInput. One unit is a suffix, two or three a switch at the end of the field, more a native menu; switching converts the number by each unit's `factor` onto the new unit's step, a unit can bring its own step and bounds, screen readers hear "80 kilograms", and a form gets the number under `name` and the unit under `unitName`.
+
+### Patch Changes
+
+- d98e033: Fields keep an edge in forced colours, and focus shows there as an outline in the highlight colour. The asterisk of a required field is no longer part of its name: screen readers hear "Email", not "Email star".
+- 177cabe: `ProgressRing`: in forced colours the rings are drawn in the system's text colour over a grey track, as the docs said; the chart colours no longer win over them.
+
 ## 0.5.0
 
 ### Minor Changes
