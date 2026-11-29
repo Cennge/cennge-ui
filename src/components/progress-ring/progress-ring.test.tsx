@@ -35,7 +35,7 @@ describe("ProgressRing", () => {
     const meters = screen.getAllByRole("meter");
     expect(meters.map((meter) => meter.getAttribute("aria-label"))).toEqual(["Commits", "Deploys"]);
     expect(group).toContainElement(meters[0]!);
-    const colors = Array.from(container.querySelectorAll("svg > g")).map((g) => (g as SVGGElement).style.color);
+    const colors = Array.from(container.querySelectorAll("svg > g")).map((g) => (g as SVGGElement).style.getPropertyValue("--cennge-ring-color"));
     expect(colors).toEqual(["var(--cennge-chart-1)", "var(--cennge-success)"]);
   });
 
