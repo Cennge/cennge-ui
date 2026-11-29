@@ -10,6 +10,7 @@ const changelog = readFileSync(join(root, "CHANGELOG.md"), "utf8");
 
 /** Titles written by hand for releases whose entries do not shorten well; any other release gets one made. */
 const titles = {
+  "0.6.0": "Fast input: Timer, DurationInput, UnitInput and QuickAdd",
   "0.3.1": "README maps set in New York",
   "0.3.0": "Charts, ThemeScript and five fixes",
   "0.2.0": "The map entry, cennge-ui/map",
