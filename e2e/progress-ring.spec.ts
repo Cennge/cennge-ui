@@ -48,3 +48,21 @@ for (const theme of ["dark", "light"] as const) {
     await expectAccessible(page);
   });
 }
+
+test("in forced colours the rings are drawn in system colours, not the chart colours", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  test.skip(!(await page.evaluate(() => matchMedia("(forced-colors: active)").matches)), "no forced-colours emulation here");
+  const ring = page.locator('[data-slot="progress-ring"]').first();
+  const stroke = (slot: string) => ring.locator(`[data-slot="${slot}"]`).first().evaluate((el) => getComputedStyle(el).stroke);
+  const system = await page.evaluate(() => {
+    const probe = document.createElement("span");
+    probe.style.color = "CanvasText";
+    probe.style.stroke = "GrayText";
+    document.body.append(probe);
+    const { color, stroke } = getComputedStyle(probe);
+    probe.remove();
+    return { text: color, gray: stroke };
+  });
+  expect(await stroke("progress-ring-indicator")).toBe(system.text);
+  expect(await stroke("progress-ring-track")).toBe(system.gray);
+});

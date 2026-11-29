@@ -165,14 +165,21 @@ export const ProgressRing = React.forwardRef<HTMLDivElement, ProgressRingProps>(
           const filterId = `${id}-cap-${i}`;
           const circle = { cx: center, cy: center, r: radius, fill: "none", strokeWidth: stroke };
           return (
-            // In forced colours the rings are drawn in the system's text colour over a grey track.
-            <g key={i} style={{ color: ringColor }} className="forced-colors:text-[CanvasText]">
+            // In forced colours the rings are drawn in the system's text colour over a grey track. The colour goes
+            // through a custom property: an inline colour would beat those classes.
+            <g
+              key={i}
+              style={{ "--cennge-ring-color": ringColor } as React.CSSProperties}
+              className="text-(--cennge-ring-color) forced-colors:text-[CanvasText]"
+            >
               {/* The track: the ring's own colour, dimmed, so each goal is told by its hue even when empty. */}
               <circle
                 {...circle}
                 data-slot="progress-ring-track"
-                className={cn("forced-colors:[stroke:GrayText]", classNames?.track)}
-                style={{ stroke: `color-mix(in oklab, ${ringColor} 20%, transparent)` }}
+                className={cn(
+                  "[stroke:color-mix(in_oklab,var(--cennge-ring-color)_20%,transparent)] forced-colors:[stroke:GrayText]",
+                  classNames?.track,
+                )}
               />
               <g transform={`rotate(-90 ${center} ${center})`}>
                 {/*
