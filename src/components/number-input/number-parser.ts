@@ -82,3 +82,14 @@ export function clamp(value: number, min?: number, max?: number): number {
 export function addStep(current: number, amount: number): number {
   return roundTo(current + amount, Math.max(decimals(current), decimals(amount)));
 }
+
+/**
+ * The next value on the grid of `size` steps from `base`, in the direction of `direction`, like a native
+ * number input: with steps of 2.5, 61 goes up to 62.5 and down to 60, and 60 goes up to 62.5.
+ */
+export function stepOnGrid(current: number, direction: 1 | -1, size: number, base = 0): number {
+  const offset = (current - base) / size;
+  // The tolerance absorbs float noise such as 0.3 / 0.1 = 2.9999999999999996.
+  const index = direction > 0 ? Math.floor(offset + 1e-7) + 1 : Math.ceil(offset - 1e-7) - 1;
+  return roundTo(base + index * size, Math.max(decimals(base), decimals(size)));
+}

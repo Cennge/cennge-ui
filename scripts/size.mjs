@@ -5,15 +5,15 @@ import { build } from "esbuild";
 
 const cases = [
   // [what is imported, the most gzip bytes it may cost]
-  // Limits leave ~30% room above today's sizes (Button 2.1 KB; all of it 68 KB). Before the split build,
-  // importing Button alone cost 57 KB: these catch that coming back.
+  // Limits leave room above today's sizes (Button 2.2 KB; all of it 95 KB with the tracker inputs). Before the
+  // split build, importing Button alone cost 57 KB: these catch that coming back.
   [["Button"], 3_000],
   [["Input"], 4_500],
   [["Dialog", "DialogContent", "DialogTrigger"], 2_500],
   [["Combobox"], 9_000],
   [["DatePicker"], 13_500],
   [["Table", "TableBody", "TableCell", "TableColumn", "TableHeader", "TableRow"], 3_500],
-  [["*"], 90_000],
+  [["*"], 110_000],
   // The map's own code (9.4 KB with the base map's palette; 12 KB for every layer); maplibre-gl itself is
   // the app's, fetched only when a map mounts.
   [["Map", "MapMarker", "MapPopup", "MapControls", "MapRoute"], 12_500, "cennge-ui/map"],

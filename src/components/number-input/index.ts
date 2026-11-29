@@ -1,1 +1,6 @@
-export { NumberInput, type NumberInputProps } from "./number-input";
+export {
+  NumberInput,
+  defaultNumberInputLabels,
+  type NumberInputLabels,
+  type NumberInputProps,
+} from "./number-input";
