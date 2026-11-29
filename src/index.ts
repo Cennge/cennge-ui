@@ -60,6 +60,7 @@ export * from "./components/textarea";
 export * from "./components/theme";
 export * from "./components/time-input";
 export * from "./components/timeline";
+export * from "./components/timer";
 export * from "./components/toast";
 export * from "./components/toggle-group";
 export * from "./components/tooltip";
